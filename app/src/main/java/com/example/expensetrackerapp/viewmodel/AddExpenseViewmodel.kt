@@ -44,19 +44,17 @@ class AddExpenseViewmodel @Inject constructor(private val auth: FirebaseAuth,
     var selectDateText by mutableStateOf("")
     var note by mutableStateOf("")
 
-    private var _titleError = MutableStateFlow<String?>(null)
-    var titleError: StateFlow<String?> = _titleError
+     private var _titleError = MutableStateFlow<String?>(null)
+     var titleError: StateFlow<String?> = _titleError
 
-   private  var _amountError = MutableStateFlow<String?>(null)
-    var amountError: StateFlow<String?> = _amountError
+     private  var _amountError = MutableStateFlow<String?>(null)
+     var amountError: StateFlow<String?> = _amountError
 
-  private  var _categoryError = MutableStateFlow<String?>(null)
-    var categoryError: StateFlow<String?> = _categoryError
+     private  var _categoryError = MutableStateFlow<String?>(null)
+     var categoryError: StateFlow<String?> = _categoryError
 
-   private var _dateError = MutableStateFlow<String?>(null)
-    var dateError: StateFlow<String?> = _dateError
-
-
+     private var _dateError = MutableStateFlow<String?>(null)
+     var dateError: StateFlow<String?> = _dateError
 
 
 

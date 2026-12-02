@@ -296,7 +296,7 @@ fun HomeActivity(navController: NavController,viewmodel: HomeViewmodel) {
                                 modifier = Modifier
                                     .size(width = 48.dp, height = 48.dp)
                                     .background(
-                                        color = myDesign.color.copy(alpha = 0.2f)  ,
+                                        color = myDesign.color.copy(alpha = 0.2f),
                                         CircleShape
                                     ),
                                 contentAlignment = Alignment.Center

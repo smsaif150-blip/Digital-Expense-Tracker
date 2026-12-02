@@ -279,7 +279,7 @@ fun MyNavigation()
             }
             composable("expense")
             {
-                ExpenseScreen()
+                ExpenseScreen(navController,homeViewmodel)
             }
             composable("analytics")
             {

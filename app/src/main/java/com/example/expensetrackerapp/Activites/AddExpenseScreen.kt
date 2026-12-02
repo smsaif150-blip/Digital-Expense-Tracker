@@ -236,12 +236,12 @@ fun AddExpenseScreen(navController: NavController,viewmodel: AddExpenseViewmodel
                colors = ButtonDefaults.buttonColors(Primary_blue),
                 shape = RoundedCornerShape(12.dp)
             ) {
-
                 if (loading)
                 {
                     CircularProgressIndicator(modifier = Modifier.size(24.dp),
                         color = Color.White,
-                        strokeWidth = 2.dp)
+                        strokeWidth = 2.dp
+                    )
                 }else
                 {
                     Text("Save", color = Pure_white)
