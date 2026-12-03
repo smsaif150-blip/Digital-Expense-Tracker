@@ -1,6 +1,7 @@
 package com.example.expensetrackerapp.Activites
 
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,29 +19,35 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CardElevation
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import com.example.expensetrackerapp.R
 import com.example.expensetrackerapp.model.Expenses
 import com.example.expensetrackerapp.ui.theme.Blue_tined_white
@@ -52,16 +58,16 @@ import com.example.expensetrackerapp.ui.theme.Navy_blue
 import com.example.expensetrackerapp.ui.theme.Primary_blue
 import com.example.expensetrackerapp.ui.theme.Pure_white
 import com.example.expensetrackerapp.utils.HomeState
-import com.example.expensetrackerapp.utils.dummyData
+import com.example.expensetrackerapp.utils.Resource
+import com.example.expensetrackerapp.viewmodel.ExpenseViewmodel
 import com.example.expensetrackerapp.viewmodel.HomeViewmodel
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.Scanner
 import kotlin.math.exp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
+fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expenseViewmodel: ExpenseViewmodel) {
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
@@ -83,6 +89,45 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
     {innerpadding->
 
         val homeState by homeViewmodel.homeState.collectAsState()
+        val expenseState by expenseViewmodel.expenseState.collectAsState()
+        val context = LocalContext.current
+        var expenseList by remember {
+            mutableStateOf(emptyList<Expenses>())
+        }
+
+
+        LaunchedEffect(homeState) {
+
+            when(val state = homeState)
+            {
+                is HomeState.HomeFailure -> {}
+                HomeState.HomeLoading -> {}
+                is HomeState.HomeSuccess -> {
+                    expenseList = state.data
+                }
+            }
+        }
+
+
+        val totalExpense = expenseList.sumOf {
+            it.amount.toIntOrNull()?:0
+        }
+
+        LaunchedEffect(expenseState) {
+            when(expenseState)
+            {
+                is Resource.Failure -> {
+                    Toast.makeText(context,(expenseState as Resource.Failure).message, Toast.LENGTH_SHORT).show()
+                    expenseViewmodel.resetExpenseState()
+                }
+                Resource.Success -> {
+                    Toast.makeText(context,"Successfully deleted", Toast.LENGTH_SHORT).show()
+                    expenseViewmodel.resetExpenseState()
+                }
+                Resource.Loading -> Unit
+                Resource.Test -> Unit
+            }
+        }
 
 
         val Expenses =(homeState as? HomeState.HomeSuccess)?.data?:emptyList()
@@ -98,7 +143,7 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
                     Column(Modifier.fillMaxSize().padding(start = 12.dp), verticalArrangement = Arrangement.Center) {
                         Text("November 2026", fontSize = 14.sp, color = Pure_white)
                         Spacer(modifier = Modifier.padding(vertical = 4.dp))
-                        Text("৳ 12500", fontSize = 24.sp, color = Pure_white)
+                        Text("৳ $totalExpense", fontSize = 24.sp, color = Pure_white)
                         Spacer(modifier = Modifier.padding(4.dp))
                         Text("Total Expense",fontSize = 12.sp, color = Pure_white)
                     }
@@ -181,7 +226,9 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
                                         Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
                                             horizontalArrangement = Arrangement.End) {
 
-                                            Row(modifier = Modifier.clickable{},
+                                            Row(modifier = Modifier.clickable{
+
+                                            },
                                                 verticalAlignment = Alignment.CenterVertically) {
 
                                                 Icon(imageVector = Icons.Default.Edit,
@@ -192,8 +239,14 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
 
                                                 Text("Edit", color = Deep_blue)
                                             }
+
                                             Spacer(modifier = Modifier.padding(horizontal = 8.dp))
-                                            Row(modifier = Modifier.clickable{},
+
+                                            Row(modifier = Modifier.clickable{
+                                               // expenseViewmodel.deleteExpense(expense.id)
+                                                expenseViewmodel.SelectedExpenseid = expense.id
+                                                expenseViewmodel.showDialog = true
+                                            },
                                                 verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(imageVector = Icons.Default.Delete,
                                                     null,
@@ -205,17 +258,41 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
 
                                         }
                                     }
-
-
-
                             }
-
                         }
                     }
                 }
             }
 
 
+        }
+        if (expenseViewmodel.showDialog)
+        {
+            AlertDialog(
+                onDismissRequest = {
+                    expenseViewmodel.showDialog = false
+                },
+                title = {
+                    Text("Delete Expense")
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        expenseViewmodel.showDialog = false
+                        expenseViewmodel.SelectedExpenseid?.let {
+                            expenseViewmodel.deleteExpense(it)
+                        }
+                    }) {
+                        Text("Delete")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        expenseViewmodel.showDialog = false
+                    }) {
+                        Text("Cancel")
+                    }
+                }
+            )
         }
 
     }

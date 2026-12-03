@@ -46,6 +46,7 @@ import com.example.expensetrackerapp.R
 import com.example.expensetrackerapp.ui.theme.Primary_blue
 import com.example.expensetrackerapp.ui.theme.Pure_white
 import com.example.expensetrackerapp.viewmodel.AddExpenseViewmodel
+import com.example.expensetrackerapp.viewmodel.ExpenseViewmodel
 import com.example.expensetrackerapp.viewmodel.HomeViewmodel
 import com.example.expensetrackerapp.viewmodel.LoginViewmodel
 import com.example.expensetrackerapp.viewmodel.SignUpViewmodel
@@ -58,6 +59,7 @@ fun MyNavigation()
     val loginViewmodel: LoginViewmodel = viewModel()
     val addExpenseViewmodel: AddExpenseViewmodel = viewModel()
     val homeViewmodel: HomeViewmodel = viewModel()
+    val expenseViewmodel: ExpenseViewmodel = viewModel()
     val selectedIcon = remember {
         mutableStateOf(R.drawable.home)
     }
@@ -279,7 +281,7 @@ fun MyNavigation()
             }
             composable("expense")
             {
-                ExpenseScreen(navController,homeViewmodel)
+                ExpenseScreen(navController,homeViewmodel,expenseViewmodel)
             }
             composable("analytics")
             {

@@ -24,9 +24,10 @@ fun SettingsScreen(navController: NavController,homeViewmodel: HomeViewmodel) {
             {auth.signOut()
             navController.navigate("SignUp")
             {
-                popUpTo("settings"){
+                popUpTo("home"){
                     inclusive = true
                 }
+                launchSingleTop = true
             }
 
             }

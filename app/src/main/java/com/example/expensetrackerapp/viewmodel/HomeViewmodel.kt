@@ -33,9 +33,7 @@ class HomeViewmodel @Inject constructor(val repository: HomeRepository): ViewMod
         expenseListener = repository.getExpense { result->
             _homeState.value = result
         }
-
     }
-
 
     fun getName()
     {
