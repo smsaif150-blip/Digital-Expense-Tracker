@@ -16,6 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -27,6 +29,7 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +45,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -59,6 +63,7 @@ import com.example.expensetrackerapp.ui.theme.Primary_blue
 import com.example.expensetrackerapp.ui.theme.Pure_white
 import com.example.expensetrackerapp.utils.HomeState
 import com.example.expensetrackerapp.utils.Resource
+import com.example.expensetrackerapp.viewmodel.AddExpenseViewmodel
 import com.example.expensetrackerapp.viewmodel.ExpenseViewmodel
 import com.example.expensetrackerapp.viewmodel.HomeViewmodel
 import java.text.SimpleDateFormat
@@ -90,11 +95,32 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
 
         val homeState by homeViewmodel.homeState.collectAsState()
         val expenseState by expenseViewmodel.expenseState.collectAsState()
+        val updateState by expenseViewmodel.updateState.collectAsState()
         val context = LocalContext.current
         var expenseList by remember {
             mutableStateOf(emptyList<Expenses>())
         }
 
+
+        LaunchedEffect(updateState) {
+            when(updateState)
+            {
+                is Resource.Failure -> {
+                    Toast.makeText(context,(updateState as Resource.Failure).message, Toast.LENGTH_SHORT).show()
+                    expenseViewmodel.resetUpdateState()
+                }
+                Resource.Loading -> {
+
+                }
+                Resource.Success -> {
+                    Toast.makeText(context,"Update successful", Toast.LENGTH_SHORT).show()
+                    expenseViewmodel.resetUpdateState()
+                }
+                Resource.Test -> {
+
+                }
+            }
+        }
 
         LaunchedEffect(homeState) {
 
@@ -132,7 +158,7 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
 
         val Expenses =(homeState as? HomeState.HomeSuccess)?.data?:emptyList()
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerpadding).background(Blue_tined_white)
+            modifier = Modifier.fillMaxSize().background(Blue_tined_white).padding(innerpadding)
         ) {
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -228,6 +254,15 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
 
                                             Row(modifier = Modifier.clickable{
 
+                                                expenseViewmodel.showUpdateDialog = true
+
+                                                expenseViewmodel.title = expense.title
+                                                expenseViewmodel.amount = expense.amount
+                                                expenseViewmodel.category = expense.category
+                                                expenseViewmodel.date = expense.date
+                                                expenseViewmodel.note = expense.note
+
+                                                expenseViewmodel.updates = expense
                                             },
                                                 verticalAlignment = Alignment.CenterVertically) {
 
@@ -245,7 +280,7 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
                                             Row(modifier = Modifier.clickable{
                                                // expenseViewmodel.deleteExpense(expense.id)
                                                 expenseViewmodel.SelectedExpenseid = expense.id
-                                                expenseViewmodel.showDialog = true
+                                                expenseViewmodel.showDeleteDialog = true
                                             },
                                                 verticalAlignment = Alignment.CenterVertically) {
                                                 Icon(imageVector = Icons.Default.Delete,
@@ -266,18 +301,18 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
 
 
         }
-        if (expenseViewmodel.showDialog)
+        if (expenseViewmodel.showDeleteDialog)
         {
             AlertDialog(
                 onDismissRequest = {
-                    expenseViewmodel.showDialog = false
+                    expenseViewmodel.showDeleteDialog = false
                 },
                 title = {
                     Text("Delete Expense")
                 },
                 confirmButton = {
                     TextButton(onClick = {
-                        expenseViewmodel.showDialog = false
+                        expenseViewmodel.showDeleteDialog = false
                         expenseViewmodel.SelectedExpenseid?.let {
                             expenseViewmodel.deleteExpense(it)
                         }
@@ -287,7 +322,7 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
                 },
                 dismissButton = {
                     TextButton(onClick = {
-                        expenseViewmodel.showDialog = false
+                        expenseViewmodel.showDeleteDialog = false
                     }) {
                         Text("Cancel")
                     }
@@ -295,8 +330,87 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
             )
         }
 
+
+        if (expenseViewmodel.showUpdateDialog)
+        {
+            AlertDialog(
+                onDismissRequest = {
+                    expenseViewmodel.showUpdateDialog = false
+                },
+                text = {
+                    Column {
+                        OutlinedTextField(
+                            value = expenseViewmodel.title,
+                            onValueChange = {
+                                expenseViewmodel.title = it
+                            },
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        OutlinedTextField(
+                            value = expenseViewmodel.amount,
+                            onValueChange = {
+                                expenseViewmodel.amount = it
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        OutlinedTextField(
+                            value = expenseViewmodel.category,
+                            onValueChange = {
+                                expenseViewmodel.category
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        OutlinedTextField(
+                            value = expenseViewmodel.date,
+                            onValueChange = {
+                                expenseViewmodel.date
+                            }
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        OutlinedTextField(
+                            value =  expenseViewmodel.note,
+                            onValueChange = {
+                                expenseViewmodel.note
+                            },
+                            placeholder = {
+                                Text(text = "Empty note")
+                            }
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        expenseViewmodel.updates?.let { oldExpense->
+                            val newExpense = oldExpense.copy(
+                                title = expenseViewmodel.title,
+                                amount = expenseViewmodel.amount,
+                                category = expenseViewmodel.category,
+                                date = expenseViewmodel.date,
+                                note = expenseViewmodel.note
+                            )
+                            expenseViewmodel.updateExpense(newExpense)
+                        }
+                        expenseViewmodel.showUpdateDialog = false
+                    }) {
+                        Text("Update")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        expenseViewmodel.showUpdateDialog = false
+                    }) {
+                        Text(text = "Cancel")
+                    }
+                },
+                title = {
+                    Text("Update your Expense")
+                }
+            )
+        }
+
     }
 }
+
 
 //@Preview(showBackground = true)
 //@Composable

@@ -2,9 +2,8 @@ package com.example.expensetrackerapp.Activites
 
 import android.widget.Toast
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -13,7 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
@@ -25,10 +26,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Snackbar
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -42,10 +41,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import com.example.expensetrackerapp.ui.theme.Blue
-import com.example.expensetrackerapp.ui.theme.Light_gray
 import com.example.expensetrackerapp.viewmodel.LoginViewmodel
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import com.example.expensetrackerapp.R
@@ -56,7 +55,6 @@ import com.example.expensetrackerapp.ui.theme.Navy_blue
 import com.example.expensetrackerapp.ui.theme.Secondary_text
 import com.example.expensetrackerapp.ui.theme.TextField_Background
 import com.example.expensetrackerapp.utils.Resource
-import kotlinx.coroutines.flow.MutableStateFlow
 
 
 @Composable
@@ -120,24 +118,38 @@ fun LoginActivity(navController: NavController,loginViewmodel: LoginViewmodel)
     }
 
 
-    Box(modifier = Modifier
+    BoxWithConstraints(modifier = Modifier
         .fillMaxSize()){
-        Image(painter = painterResource(R.drawable.signup),null)
 
+        val screenHeight = this.maxHeight
 
-        Column(modifier = Modifier.fillMaxSize().padding(top = 64.dp),
-               horizontalAlignment = Alignment.CenterHorizontally) {
+        Image(painter = painterResource(R.drawable.signup),
+            null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop)
 
+        Column(modifier = Modifier.fillMaxSize(),
+            horizontalAlignment = Alignment.CenterHorizontally) {
+
+            Spacer(modifier = Modifier.height(16.dp))
             Text("Welcome Back", fontSize = 32.sp, fontWeight = FontWeight.Bold, color = Navy_blue)
             Spacer(modifier = Modifier.padding(top = 5.dp))
             Text("start your journey to better\n   financial management", fontSize = 16.sp, color = Secondary_text)
 
-                    OutlinedTextField(value =loginViewmodel.email,
+
+
+            Column(modifier = Modifier.fillMaxWidth().weight(1f)
+                .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally) {
+
+                Spacer(modifier = Modifier.height(screenHeight * 0.35f))
+
+                OutlinedTextField(value =loginViewmodel.email,
                     onValueChange = {
                         loginViewmodel.email = it
                         loginViewmodel.onEmailChange()
                     },
-                   modifier = Modifier.padding(top = 220.dp),
+                   // modifier = Modifier.padding(top = 220.dp),
                     placeholder = {
                         Text("Email Address", fontSize = 16.sp, color = Input_Text)
                     },
@@ -153,11 +165,11 @@ fun LoginActivity(navController: NavController,loginViewmodel: LoginViewmodel)
                     ),
                     supportingText = {
                         if (emailError!=null)
-                        Text(emailError.toString(), color = MaterialTheme.colorScheme.error)
+                            Text(emailError.toString(), color = MaterialTheme.colorScheme.error)
                     },
                 )
 
-                    OutlinedTextField(value =loginViewmodel.password, onValueChange = {
+                OutlinedTextField(value =loginViewmodel.password, onValueChange = {
                     loginViewmodel.password = it
                     loginViewmodel.onPasswordChange()
                 },
@@ -189,49 +201,50 @@ fun LoginActivity(navController: NavController,loginViewmodel: LoginViewmodel)
                 }
 
 
-            Button(onClick = {
-                loginViewmodel.Login(loginViewmodel.email.trim(),loginViewmodel.password.trim())
-            },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .padding(start = 50.dp, end = 50.dp),
-                colors = ButtonDefaults.buttonColors(
-                    Blue
-                ),
-                shape = RoundedCornerShape(12.dp),
-                enabled = !isLoading
+                Button(onClick = {
+                    loginViewmodel.Login(loginViewmodel.email.trim(),loginViewmodel.password.trim())
+                },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp)
+                        .padding(start = 50.dp, end = 50.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        Blue
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    enabled = !isLoading
 
-            ) {
-                if (isLoading)
-                {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(24.dp),
-                        color = Color.White,
-                        strokeWidth = 2.dp
-                    )
-                } else
-                {
-                    Text("Log In", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                }
-
-            }
-
-            Spacer(modifier = Modifier.padding(top = 12.dp))
-            Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                Text("Don't have any account?", fontSize = 16.sp)
-                TextButton(onClick = {
-                    navController.navigate("SignUp")
+                ) {
+                    if (isLoading)
                     {
-                        popUpTo("LogIn")
-                        {
-                            inclusive = true
-                        }
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(24.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else
+                    {
+                        Text("Log In", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
-                }) {
-                    Text("Sign Up", color =  Blue,fontSize = 16.sp, fontWeight = FontWeight.Bold)
+
                 }
 
+                Spacer(modifier = Modifier.padding(top = 12.dp))
+                Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                    Text("Don't have any account?", fontSize = 16.sp)
+                    TextButton(onClick = {
+                        navController.navigate("SignUp")
+                        {
+                            popUpTo("LogIn")
+                            {
+                                inclusive = true
+                            }
+                        }
+                    }) {
+                        Text("Sign Up", color =  Blue,fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    }
+
+                }
             }
         }
     }
