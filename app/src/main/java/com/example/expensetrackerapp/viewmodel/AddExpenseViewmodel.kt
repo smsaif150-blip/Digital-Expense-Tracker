@@ -34,9 +34,7 @@ class AddExpenseViewmodel @Inject constructor(private val auth: FirebaseAuth,
     var isLoading by mutableStateOf(false)
     var expanded by mutableStateOf(false)
     val options:List<String> = listOf(FOOD,TRAVEL,SHOPPING,BILLS,HEALTH,OTHER)
-
-
-
+    
     var title by mutableStateOf("")
     var amount by mutableStateOf("")
     var showDatePicker by mutableStateOf(false)
@@ -161,12 +159,8 @@ class AddExpenseViewmodel @Inject constructor(private val auth: FirebaseAuth,
         expanded = false
     }
 
-
-
     private fun convertMillisToDate(mills:Long): String{
         val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
         return formatter.format(Date(mills))
     }
-
-
 }

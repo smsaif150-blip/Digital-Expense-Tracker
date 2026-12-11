@@ -196,7 +196,6 @@ fun AddExpenseScreen(navController: NavController,viewmodel: AddExpenseViewmodel
 
 
             Box(){
-
                 OutlinedTextField(value = viewmodel.selectDateText,
                     onValueChange = {},
                     readOnly = true,

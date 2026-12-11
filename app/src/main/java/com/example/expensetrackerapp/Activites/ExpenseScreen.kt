@@ -1,6 +1,8 @@
 package com.example.expensetrackerapp.Activites
 
 
+
+
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,8 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
@@ -25,8 +25,12 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
+import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -63,12 +67,10 @@ import com.example.expensetrackerapp.ui.theme.Primary_blue
 import com.example.expensetrackerapp.ui.theme.Pure_white
 import com.example.expensetrackerapp.utils.HomeState
 import com.example.expensetrackerapp.utils.Resource
-import com.example.expensetrackerapp.viewmodel.AddExpenseViewmodel
 import com.example.expensetrackerapp.viewmodel.ExpenseViewmodel
 import com.example.expensetrackerapp.viewmodel.HomeViewmodel
 import java.text.SimpleDateFormat
 import java.util.Locale
-import kotlin.math.exp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -100,7 +102,7 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
         var expenseList by remember {
             mutableStateOf(emptyList<Expenses>())
         }
-
+        val datePickerState = rememberDatePickerState()
 
         LaunchedEffect(updateState) {
             when(updateState)
@@ -261,7 +263,6 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
                                                 expenseViewmodel.category = expense.category
                                                 expenseViewmodel.date = expense.date
                                                 expenseViewmodel.note = expense.note
-
                                                 expenseViewmodel.updates = expense
                                             },
                                                 verticalAlignment = Alignment.CenterVertically) {
@@ -353,19 +354,53 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
                             }
                         )
                         Spacer(modifier = Modifier.height(3.dp))
-                        OutlinedTextField(
-                            value = expenseViewmodel.category,
-                            onValueChange = {
-                                expenseViewmodel.category
+
+
+                        ExposedDropdownMenuBox(expanded = expenseViewmodel.expand,
+                            onExpandedChange ={expenseViewmodel.toggleDropDown()}) {
+
+                            OutlinedTextField(
+                                value = expenseViewmodel.category,
+                                onValueChange = {},
+                                readOnly = true,
+                                label = {Text(text = "Select category")},
+                                modifier = Modifier.menuAnchor(),
+                                trailingIcon = {
+                                    ExposedDropdownMenuDefaults.TrailingIcon(expenseViewmodel.expand)
+                                }
+                            )
+
+                            ExposedDropdownMenu(expanded = expenseViewmodel.expand,
+                                onDismissRequest = {expenseViewmodel.onDismissDropdown()}) {
+
+                                expenseViewmodel.options.forEach { option->
+                                    DropdownMenuItem(text = {Text(text = option)},
+                                        onClick = {
+                                            expenseViewmodel.category = option
+                                            expenseViewmodel.onDismissDropdown()
+                                        })
+                                }
                             }
-                        )
+                        }
                         Spacer(modifier = Modifier.height(3.dp))
-                        OutlinedTextField(
-                            value = expenseViewmodel.date,
-                            onValueChange = {
-                                expenseViewmodel.date
-                            }
-                        )
+
+                        Box()
+                        {
+                            OutlinedTextField(
+                                value = expenseViewmodel.date,
+                                onValueChange = {
+                                    expenseViewmodel.date
+                                }
+                            )
+
+                            Box(
+                                modifier = Modifier.matchParentSize()
+                                    .clickable{
+                                        expenseViewmodel.showDatePicker = true
+                                    }
+                            )
+                        }
+
                         Spacer(modifier = Modifier.height(3.dp))
                         OutlinedTextField(
                             value =  expenseViewmodel.note,
@@ -408,6 +443,33 @@ fun ExpenseScreen(navController: NavController,homeViewmodel: HomeViewmodel,expe
             )
         }
 
+        if (expenseViewmodel.showDatePicker)
+        {
+            DatePickerDialog(
+                onDismissRequest = {
+                    expenseViewmodel.showDatePicker = false
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        expenseViewmodel.showDatePicker = false
+                        datePickerState.selectedDateMillis?.let { millis->
+                            expenseViewmodel.updateDate(millis)
+                        }
+                    }) {
+                        Text(text = "Ok")
+                    }
+                },
+                dismissButton = {
+                  TextButton(onClick = {
+                      expenseViewmodel.showDatePicker = false
+                  }) {
+                      Text("Cancel")
+                  }
+                }
+            ) {
+                DatePicker(state = datePickerState)
+            }
+        }
     }
 }
 

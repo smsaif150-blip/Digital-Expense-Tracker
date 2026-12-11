@@ -6,10 +6,19 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import com.example.expensetrackerapp.model.Expenses
 import com.example.expensetrackerapp.repository.ExpenseRepository
+import com.example.expensetrackerapp.utils.Collections.BILLS
+import com.example.expensetrackerapp.utils.Collections.FOOD
+import com.example.expensetrackerapp.utils.Collections.HEALTH
+import com.example.expensetrackerapp.utils.Collections.OTHER
+import com.example.expensetrackerapp.utils.Collections.SHOPPING
+import com.example.expensetrackerapp.utils.Collections.TRAVEL
 import com.example.expensetrackerapp.utils.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import javax.inject.Inject
 
 @HiltViewModel
@@ -29,6 +38,11 @@ class ExpenseViewmodel @Inject constructor(private val repository: ExpenseReposi
     var category by mutableStateOf("")
     var date by mutableStateOf("")
     var note by mutableStateOf("")
+    var expand by mutableStateOf(false)
+    val options:List<String> = listOf(FOOD,TRAVEL,SHOPPING,BILLS,HEALTH,OTHER)
+    var selectedOptionText by mutableStateOf("")
+    var showDatePicker by mutableStateOf(false)
+   // var selectedDateText by mutableStateOf("")
 
     fun deleteExpense(expenseId: String)
     {
@@ -52,5 +66,26 @@ class ExpenseViewmodel @Inject constructor(private val repository: ExpenseReposi
     fun resetExpenseState()
     {
         _expenseState.value = Resource.Test
+    }
+
+    fun toggleDropDown()
+    {
+        expand = !expand
+    }
+
+    fun onDismissDropdown()
+    {
+        expand = false
+    }
+
+    fun updateDate(mills: Long)
+    {
+        date = convertMillsToDate(mills)
+    }
+
+    fun convertMillsToDate(mills: Long): String
+    {
+        val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        return formatter.format(Date(mills))
     }
 }
